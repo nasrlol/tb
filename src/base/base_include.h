@@ -12,6 +12,7 @@
 #define PLATFORM_WINDOWS 1
 #elif defined(__APPLE__)
 #define PLATFORM_APPLE 1
+#warning apple
 #else
 #error platform unknown
 #endif // platform definitions
@@ -34,13 +35,9 @@
 #include <windows.h>
 #endif // PLATFORM_UNIX - PLATFORM_WINDOWS
 
-#define GLFW_INCLUDE_VULKAN
-#include <GLFW/glfw3.h>
+#include <vulkan/vulkan.h>
+#include <wayland-client.h>
 
-#define GLM_FORCE_RADIANS
-#define GLM_FORCE_DEPTH_ZERO_TO_ONE
-#include <glm/vec4.hpp>
-#include <glm/mat4x4.hpp>
 
 //-
 #include <time.h>

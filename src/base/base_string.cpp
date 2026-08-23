@@ -43,10 +43,10 @@ str8_trim_left(String8 *buffer)
 {
     u64 index = 0;
     while(cstring_is_whitespace(buffer->data[index]))
-        {
-            ++index;
-        }
-
+    {
+        ++index;
+    }
+    
     str8_chop_left(*buffer, index);
 }
 
@@ -55,10 +55,10 @@ str8_trim_right(String8 *buffer)
 {
     u64 index = buffer->size;
     while(cstring_is_whitespace(buffer->data[index]))
-        {
-            --index;
-        }
-
+    {
+        --index;
+    }
+    
     str8_chop_right(*buffer, index);
 }
 
@@ -76,18 +76,18 @@ str8_is_match(String8 a, String8 b)
 internal u64
 str8_find(String8 *buffer, u64 start_pos, String8 element)
 {
-
+    
     b32 result = false;
     for(u64 index = start_pos; index < buffer->size - element.size; ++index)
+    {
+        String8 view = str8_chop_left(*buffer, index);
+        result = str8_is_match(element, view);
+        if(result)
         {
-            String8 view = str8_chop_left(*buffer, index);
-            result = str8_is_match(element, view);
-            if(result)
-                {
-                    return index;
-                }
+            return index;
         }
-
+    }
+    
     return 0;
 }
 
@@ -96,10 +96,10 @@ internal b32
 str8_is_digit(String8 a, u64 start_pos)
 {
     for(u64 index = start_pos; index < a.size; ++index)
-        {
-            if(!cstring_is_digit(a.data[index])) return false;
-        }
-
+    {
+        if(!cstring_is_digit(a.data[index])) return false;
+    }
+    
     return true;
 }
 
@@ -114,17 +114,17 @@ str8_append_u8_element(String8 buffer, u8 c)
 internal b32
 str8_append(String8 *a, String8 *b)
 {
-  if(is_nil_str8(a) || is_nil_str8(b) || a == NULL || b == NULL)
-  {
-    breakpoint();
-    return false;
-  }
-
-  memcpy(a->data + a->size, b->data, b->size);
-  a->size += b->size; 
-
-  return true;
-
+    if(is_nil_str8(a) || is_nil_str8(b) || a == NULL || b == NULL)
+    {
+        breakpoint();
+        return false;
+    }
+    
+    memcpy(a->data + a->size, b->data, b->size);
+    a->size += b->size;
+    
+    return true;
+    
 }
 
 
@@ -138,14 +138,14 @@ internal String8
 str8_chop_left(String8 buffer, u64 count)
 {
     if(buffer.size < count)
-        {
-            return buffer;
-        }
-
+    {
+        return buffer;
+    }
+    
     for(u64 idx = 0; idx < count; ++idx)
-        {
-            buffer.data++;
-        }
+    {
+        buffer.data++;
+    }
     return buffer;
 }
 
@@ -153,27 +153,30 @@ internal String8
 str8_chop_right(String8 buffer, u64 count)
 {
     if(buffer.size < count)
-        {
-            return buffer;
-        }
-
+    {
+        return buffer;
+    }
+    
     buffer.size -= count;
     return buffer;
 }
 
+
 internal void
 str8_list_push_node(String8List *list, String8Node *node)
 {
-    if(list->first == NULL)
-        {
-            list->first = node;
-            list->last  = node;
-        }
+    Assert(list->first);
+    
+    if(!list->first)
+    {
+        list->first = node;
+        list->last  = node;
+    }
     else
-        {
-            list->last->next = node;
-            list->last        = node;
-        }
+    {
+        list->last->next = node;
+        list->last        = node;
+    }
     list->count += 1;
 }
 
@@ -227,19 +230,19 @@ cstring_is_match(u8 *a, u8 *b)
 {
     u64 as = cstring8_length(a);
     u64 bs = cstring8_length(b);
-
+    
     if(as != bs)
+    {
+        return false;
+    }
+    
+    for(u64 idx = 0; idx < as; ++idx)
+    {
+        if(a[idx] != b[idx])
         {
             return false;
         }
-
-    for(u64 idx = 0; idx < as; ++idx)
-        {
-            if(a[idx] != b[idx])
-                {
-                    return false;
-                }
-        }
+    }
     return true;
 }
 
@@ -247,11 +250,11 @@ internal u64
 cstring8_length(u8 *c)
 {
     u8 *p = c;
-
+    
     if(!c) return 0;
     for(; *c != 0; ++c);
     return (u64)(c - p);
-
+    
 }
 
 
@@ -259,23 +262,23 @@ internal u64
 cstring16_length(u16 *c)
 {
     u16  *p = c;
-
+    
     if(!c) return 0;
     for(; *c != 0; ++c);
     return (u64)(p - c);
-
+    
 }
 
 internal u64
 cstring32_length(u32 *c)
 {
-
+    
     u32  *p = c;
-
+    
     if(!c) return 0;
     for(; *c != 0; ++c);
     return (u64)(p - c);
-
+    
 }
 
 
@@ -287,7 +290,7 @@ null_terminate(MemArena *arena, String8 *c)
     memcpy(cstring, c->data, c->size);
     cstring[c->size] = '\0';
     scratch_end(&scratch);
-
+    
     return (const char *)cstring;
 }
 
@@ -296,11 +299,11 @@ internal String8
 remove_null_terminator(MemArena *arena, String8 c)
 {
     if ((c.size > 0) && (c.data[c.size - 1] == '\0'))
-        {
-            String8 chopped = {c.data, c.size - 1};
-            return chopped;
-        }
-
-
+    {
+        String8 chopped = {c.data, c.size - 1};
+        return chopped;
+    }
+    
+    
     return c;
 }

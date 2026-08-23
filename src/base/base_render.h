@@ -7,7 +7,6 @@ struct Engine
     const char *name;
     int width;
     int height;
-    GLFWwindow            *gl_window;
     VkExtensionProperties *vk_properties;
     VkInstance            *vk_instance;
 };

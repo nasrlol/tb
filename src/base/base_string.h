@@ -95,6 +95,7 @@ internal void          str8_trim_right();
 internal String8       str8_chop_left(String8 buffer, u64 count);
 internal String8       str8_chop_right(String8 buffer, u64 count);
 internal String8       str8_zero();
+internal void          str8_list_push_node(String8List *list, String8Node *node);
 
 #if COMPILER_GCC
 #pragma GCC diagnostic push

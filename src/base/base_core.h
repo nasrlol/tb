@@ -41,13 +41,9 @@
 
 //- breakpoints
 #if ARCH_ARM
-#define breakpoint() __asm__ volatile("brk #0");
-// #define temp_breakpoint() __asm__ volatile("udf #0"); // TODO: I don't remember what the issue with this was for
+#define breakpoint() __asm__ volatile("brk #0")
 #elif ARCH_x86_64
-
-#if COMPILER_GCC
-#define breakpoint() __asm__ volatile("int3"); // TODO: put this in the architecture guard
-#endif
+#define breakpoint() __asm__ volatile("int3")
 #endif
 
 #if COMPILER_MSVC
@@ -60,33 +56,66 @@
 #define MemSet(dest, len) memset((dest), (1), (len))
 #define MemSetZero(dest, len) memset((dest), (0), (len))
 
-//-
+//- attributes macros
 #if COMPILER_MSVC
 #pragma section("read_only", read)
 #define ReadOnly __declspec(allocate("read_only"))
 #elif COMPILER_GCC || COMPILER_CLANG
-
 #if PLATFORM_APPLE
-#define ReadOnly __attribute__((section(".const")))
-#else
 #define ReadOnly __attribute__((section("__TEXT,__const")))
+#else
+// NOTE: adding #  to comment out the asmw arning message produced by gcc
+// https://lkml.iu.edu/hypermail/linux/kernel/0105.2/1108.html
+#define ReadOnly __attribute__((section(".rodata#")))
 #endif // PLATFORM_APPLE
+#else
+#define ReadOnly
+#endif // COMPILER_MSVC
 
-#endif
+
+//- attributes macros
+
+// havving issues with compiler analyzer telling me that my arena allocaters could potentially return a non null value
+// the solution i found to this problem we're these 2:
+
+// https://clang.llvm.org/docs/AttributeReference.html#returns-nonnull
+// https://gcc.gnu.org/onlinedocs/gcc/Common-Attributes.html#Common-Function-Attributes
+
+#if COMPILER_CLANG || COMPILER_GCC
+#define RETURNS_NON_NULL_VALUE __attribute__((returns_nonnull))
+#else
+#define RETURNS_NON_NULL_VALUE
+#endif // COMPILER_CLANG || COMPILER_GCC
+
+#if COMPILER_GCC || COMPILER_CLANG
+#define SHOULD_BE_NON_NULL(...) __attribute__((nonnull (__VA_ARGS__)))
+#else
+#define SHOULD_BE_NON_NULL(...)
+#endif // COMPILER_GCC || COMPILER_CLANG
 
 
 //-
-typedef enum Result Result;
-enum Result
-{
-  Success,
-  Fail,
-  Warning,
-  Error,
-};
+#if COMPILER_GCC || COMPILER_CLANG
 
-//-
-#define Assert(x) do{if(!(x)) {breakpoint();}}while(0)
+#define Assert(x)  \
+do             \
+{              \
+if(!(x))   \
+{          \
+breakpoint();            \
+}          \
+} while(0)
+#else
+#define Assert(x)  \
+do             \
+{              \
+if(!(x))   \
+{          \
+breakpoint();            \
+}          \
+} while(0)
+#endif // COMPILER_GCC
+
 
 //- types
 

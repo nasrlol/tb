@@ -6,7 +6,7 @@
 typedef struct LinuxWindowHandle LinuxWindowHandle;
 struct LinuxWindowHandle
 {
-    Display *display; 
+    Display *display;
     Window   window;
 };
 
@@ -18,9 +18,12 @@ internal s32 x11_read_input();
 
 
 #define LinuxCreateWindow(arena, height, width, x, y) x11_create_window(arena, height, width, x, y)
-#define LinuxGetDisplayWdith(display, screen_num)      DisplayWidth(display, screen_num)
-#define LinuxGetDisplayHeight(display, screen_num)     DisplayHeight(display, screen_num);
-#define LinuxLoadBitMapFromFile(display, window, path, width, height, out, hotspot_x, hotspot_y)    XReadBitmapFile(display, window, )
+
+// NOTE: DisplayWidth and DisplayHeight are internal x11 functions
+#define LinuxGetDisplayWidth(display, screen)      DisplayWidth(display, screen)
+#define LinuxGetDisplayHeight(display, screen)     DisplayHeight(display, screen)
+
+#define LinuxLoadBitMapFromFile(display, window, path, width, height, out, hotspot_x, hotspot_y)    XReadBitmapFile(display, window)
 
 typedef struct Library Library;
 struct Library
