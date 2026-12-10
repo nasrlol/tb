@@ -39,4 +39,5 @@ g++ $INCLUDES $CFLAGS $PKG_CFLAGS \
     "${BUILD_DIR}/xdg-shell-protocol.o" \
     $PKG_LDFLAGS \
 	-lX11 \
+    -fuse-ld=mold \
     -o "${BUILD_DIR}/program"
